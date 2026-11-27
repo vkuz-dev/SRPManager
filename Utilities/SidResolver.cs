@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.IO;
 using System.Security.Principal;
+
+using Microsoft.Win32;
 
 namespace AWLM.Utilities
 {
@@ -26,7 +30,8 @@ namespace AWLM.Utilities
 
         /// <summary>
         /// Translates <paramref name="sid"/> to a display name.
-        /// Returns the raw SID string if translation fails, or null if the input is empty.
+        /// If Windows cannot translate it, falls back to this PC's user profiles, then to the
+        /// raw SID string. Returns null if the input is empty.
         /// </summary>
         public static string Resolve(string sid)
         {
@@ -41,9 +46,30 @@ namespace AWLM.Utilities
                 }
                 catch
                 {
-                    return s;
+                    return ResolveFromLocalProfile(s) ?? s;
                 }
             });
+        }
+
+        // The suffix marks a folder name, which is not necessarily the account name.
+        private static string ResolveFromLocalProfile(string sid)
+        {
+            try
+            {
+                // Parsing first keeps arbitrary text from a saved log out of the registry path.
+                string key = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\"
+                             + new SecurityIdentifier(sid).Value;
+
+                using RegistryKey profile = Registry.LocalMachine.OpenSubKey(key);
+                string folder = Path.GetFileName(profile?.GetValue("ProfileImagePath") as string);
+
+                return string.IsNullOrEmpty(folder) ? null : folder + " (profile)";
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("[SidResolver] Profile lookup failed for " + sid + ": " + ex.Message);
+                return null;
+            }
         }
 
         /// <summary>

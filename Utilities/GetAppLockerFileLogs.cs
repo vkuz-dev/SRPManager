@@ -23,7 +23,7 @@ namespace AWLM.Utilities
             "Microsoft-Windows-AppLocker/MSI and Script"
         };
 
-        private static readonly HashSet<int> WatchedEventIds =
+        internal static readonly HashSet<int> WatchedEventIds =
             new HashSet<int> { 8002, 8003, 8004, 8005, 8006, 8007 };
 
         // ── Public API ──────────────────────────────────────────────────────────
@@ -216,7 +216,7 @@ namespace AWLM.Utilities
 
         // ── Local parsing ─────────────────────────────────────────────────────────
 
-        private static AppLockerFileEvent ParseEvent(EventRecord record)
+        internal static AppLockerFileEvent ParseEvent(EventRecord record)
         {
             string filePath = null;
             string policyName = null;

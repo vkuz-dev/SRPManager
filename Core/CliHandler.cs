@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -50,6 +51,10 @@ namespace AWLM.Core
 
                 case "-logs":
                     HandleLogs(args);
+                    return;
+
+                case "-evtx":
+                    HandleEvtx(args);
                     return;
 
                 case "-rules":
@@ -170,6 +175,34 @@ namespace AWLM.Core
             Console.WriteLine(events.Count + " event(s) found.");
         }
 
+        private static void HandleEvtx(string[] args)
+        {
+            if (args.Length < 2)
+            {
+                Console.WriteLine("Usage: SRPManager.exe -evtx <file.evtx> [days]");
+                return;
+            }
+
+            if (!File.Exists(args[1]))
+            {
+                Console.WriteLine("File not found: " + args[1]);
+                return;
+            }
+
+            int days = 0; // all events
+            if (args.Length >= 3 && (!int.TryParse(args[2], out days) || days < 1))
+            {
+                Console.WriteLine("Invalid number of days: " + args[2]);
+                return;
+            }
+
+            days = Math.Min(days, 36500); // larger offsets can overflow DateTime
+
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(AppLockerLogsForm.FromFile(Path.GetFullPath(args[1]), days));
+        }
+
         private static void HandleRules(string[] args)
         {
             bool gui = args.Length >= 2 &&
@@ -273,6 +306,7 @@ namespace AWLM.Core
             Console.WriteLine("  -disable|-d               Disable AppLocker");
             Console.WriteLine("  -logs <days>              Print events to console");
             Console.WriteLine("  -logs <days> -gui         Open the log viewer GUI");
+            Console.WriteLine("  -evtx <file.evtx> [days]  Open a saved log in the log viewer GUI");
             Console.WriteLine("  -rules                    Print effective policy rules to console");
             Console.WriteLine("  -rules -gui               Open the rules viewer GUI");
             Console.WriteLine();
@@ -280,6 +314,7 @@ namespace AWLM.Core
             Console.WriteLine("  SRPManager.exe -enable");
             Console.WriteLine("  SRPManager.exe -status");
             Console.WriteLine("  SRPManager.exe -logs 1");
+            Console.WriteLine("  SRPManager.exe -evtx \"C:\\Temp\\applocker.evtx\"");
             Console.WriteLine("  SRPManager.exe -rules");
             Console.WriteLine("  SRPManager.exe -rules > rules.txt");
         }

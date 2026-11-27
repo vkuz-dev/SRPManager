@@ -109,6 +109,7 @@ namespace AWLM.UI
 
                 if (hasRow)
                 {
+                    openFolder.Enabled = _evtxPath == null;
                     copyFqbn.Enabled = !string.IsNullOrWhiteSpace(ev.Fqbn) && ev.Fqbn != "N/A";
                     filterFile.Enabled = ev.FilePath != "N/A";
                     excludeFile.Enabled = ev.FilePath != "N/A";
@@ -294,6 +295,9 @@ namespace AWLM.UI
         /// </summary>
         private void OpenContainingFolder()
         {
+            // Paths and computer names in a saved log are untrusted: a UNC target would leak NTLM credentials.
+            if (_evtxPath != null) return;
+
             var ev = SelectedFileEvent();
             if (ev == null) return;
 

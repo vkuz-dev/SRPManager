@@ -26,7 +26,7 @@ namespace AWLM.Utilities
             "Microsoft-Windows-AppLocker/Packaged app-Execution"
         };
 
-        private static readonly HashSet<int> WatchedEventIds =
+        internal static readonly HashSet<int> WatchedEventIds =
             new HashSet<int> { 8020, 8021, 8022, 8023, 8024, 8025, 8027 };
 
         // ── Public API ──────────────────────────────────────────────────────────
@@ -231,7 +231,7 @@ namespace AWLM.Utilities
 
         // ── Local parsing ─────────────────────────────────────────────────────────
 
-        private static AppLockerAppxEvent ParseEvent(EventRecord record)
+        internal static AppLockerAppxEvent ParseEvent(EventRecord record)
         {
             string packageName = null;
             string fqbn = null;

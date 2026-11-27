@@ -50,6 +50,17 @@ namespace AWLM.UI
         private readonly int _timeframeDays;
         private readonly string _machineName;
         private readonly bool _isLocalhost;
+        private readonly string _evtxPath; // null unless viewing a saved .evtx file
+
+        private DateTime? _fileWindowEnd; // newest event in a day-limited .evtx view
+
+        private string ScopeLabel =>
+            _evtxPath == null ? $"Last {_timeframeDays} day(s)"
+            : _timeframeDays == 0 ? "All events"
+            : $"Last {_timeframeDays} day(s)"
+              + (_fileWindowEnd == null ? "" : $" up to {_fileWindowEnd:yyyy-MM-dd HH:mm}");
+
+        private string WindowTitle => $"AppLocker Events — {_machineName} — {ScopeLabel}";
 
         private static readonly Color ColorAllowed = Color.FromArgb(220, 255, 220);
         private static readonly Color ColorBlocked = Color.FromArgb(255, 220, 220);
@@ -61,10 +72,20 @@ namespace AWLM.UI
             : this(timeframeDays, null) { }
 
         public AppLockerLogsForm(int timeframeDays, string machineName)
+            : this(timeframeDays, machineName, null) { }
+
+        /// <param name="days">Days to show, counted back from the newest event in the file; 0 shows all.</param>
+        public static AppLockerLogsForm FromFile(string evtxPath, int days) =>
+            new AppLockerLogsForm(days, null, evtxPath);
+
+        private AppLockerLogsForm(int timeframeDays, string machineName, string evtxPath)
         {
             _timeframeDays = timeframeDays;
-            _isLocalhost = string.IsNullOrWhiteSpace(machineName);
-            _machineName = _isLocalhost ? Environment.MachineName : machineName.Trim();
+            _evtxPath = evtxPath;
+            _isLocalhost = evtxPath == null && string.IsNullOrWhiteSpace(machineName);
+            _machineName = evtxPath != null ? Path.GetFileName(evtxPath)
+                         : _isLocalhost ? Environment.MachineName
+                         : machineName.Trim();
             BuildUI();
 
             _quickFilterDebounce = new System.Windows.Forms.Timer { Interval = 2000 };
@@ -110,7 +131,7 @@ namespace AWLM.UI
 
         private void BuildUI()
         {
-            Text = $"AppLocker Events — {_machineName} — Last {_timeframeDays} Day(s)";
+            Text = WindowTitle;
 
             Size = new Size(1400, 750);
             MinimumSize = new Size(1100, 400);
@@ -336,8 +357,8 @@ namespace AWLM.UI
         private async Task LoadEventsAsync(CancellationToken ct)
         {
             _refreshButton.Enabled = false;
-            _statusFooter.Text = _isLocalhost
-                ? "Loading events…"
+            _statusFooter.Text = _evtxPath != null ? $"Reading {_machineName}…"
+                : _isLocalhost ? "Loading events…"
                 : $"Connecting to {_machineName}…";
 
             string targetMachine = _isLocalhost ? null : _machineName;
@@ -356,13 +377,24 @@ namespace AWLM.UI
 
             try
             {
-                fileEvents = await Task.Run(
-                    () => GetAppLockerFileLogs.GetEvents(days, targetMachine, ct, progress), ct);
+                if (_evtxPath != null)
+                {
+                    var saved = await Task.Run(() => EvtxFileReader.Read(_evtxPath, days, ct, progress), ct);
+                    fileEvents = saved.FileEvents;
+                    appxEvents = saved.AppxEvents;
+                    _fileWindowEnd = saved.Newest;
+                    Text = WindowTitle;
+                }
+                else
+                {
+                    fileEvents = await Task.Run(
+                        () => GetAppLockerFileLogs.GetEvents(days, targetMachine, ct, progress), ct);
 
-                ct.ThrowIfCancellationRequested();
+                    ct.ThrowIfCancellationRequested();
 
-                appxEvents = await Task.Run(
-                    () => GetAppLockerAppxLogs.GetEvents(days, targetMachine, ct, progress), ct);
+                    appxEvents = await Task.Run(
+                        () => GetAppLockerAppxLogs.GetEvents(days, targetMachine, ct, progress), ct);
+                }
             }
             catch (OperationCanceledException)
             {
@@ -376,18 +408,21 @@ namespace AWLM.UI
 
                 _refreshButton.Enabled = true;
 
+                bool isRemote = _evtxPath == null && !_isLocalhost;
+                string source = _evtxPath ?? targetMachine ?? "localhost";
                 string body =
-                    $"Failed to read AppLocker logs from '{targetMachine ?? "localhost"}':\n\n{ex.Message}"
-                    + (!_isLocalhost
+                    $"Failed to read AppLocker logs from '{source}':\n\n{ex.Message}"
+                    + (isRemote
                         ? "\n\nCheck that:\n"
                           + "  • WinRM (PowerShell Remoting) is enabled on the target\n"
                           + "  • WinRM is allowed through the target's firewall (default port 5985)\n"
                           + "  • Your account has remote management permissions there"
                         : string.Empty);
 
-                MessageBox.Show(body, "Connection Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(body, isRemote ? "Connection Error" : "Log Read Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
 
-                if (!_isLocalhost && _fileEvents.Count == 0)
+                if (!_isLocalhost && _fileEvents.Count == 0 && _allAppxEvents.Count == 0)
                     Close();
                 else
                     _statusFooter.Text = $"Error: {ex.Message}";
@@ -399,6 +434,10 @@ namespace AWLM.UI
             _allAppxEvents = appxEvents;
             _refreshButton.Enabled = true;
             ApplyAllFilters();
+
+            if (_evtxPath != null && fileEvents.Count == 0 && appxEvents.Count == 0)
+                MessageBox.Show($"No AppLocker events found in '{_machineName}'.", "Open .evtx File",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void UpdateStatusBar()
@@ -434,9 +473,9 @@ namespace AWLM.UI
             bool isFiltered = _activeFilters.Count > 0 || !string.IsNullOrEmpty(_quickFilterBox.Text);
 
             if (isFiltered && _tabControl.SelectedIndex != 1 && _tabControl.SelectedIndex != 3)
-                _statusFooter.Text = $"{displayed} {label} shown (filtered from {totalRaw} total) — {_machineName} — Last {_timeframeDays} day(s)";
+                _statusFooter.Text = $"{displayed} {label} shown (filtered from {totalRaw} total) — {_machineName} — {ScopeLabel}";
             else
-                _statusFooter.Text = $"{displayed} {label} — {_machineName} — Last {_timeframeDays} day(s)";
+                _statusFooter.Text = $"{displayed} {label} — {_machineName} — {ScopeLabel}";
         }
 
         // ═══════════════════════════════════════════════════════════════════════
@@ -508,7 +547,7 @@ namespace AWLM.UI
                 _ => "AppxSummary"
             };
             string defaultFileName =
-                $"AppLocker_{namePart}_{_machineName}_{DateTime.Now:yyyyMMdd_HHmm}.csv";
+                $"AppLocker_{namePart}_{Path.GetFileNameWithoutExtension(_evtxPath) ?? _machineName}_{DateTime.Now:yyyyMMdd_HHmm}.csv";
 
             using var dlg = new SaveFileDialog
             {

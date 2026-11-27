@@ -43,8 +43,11 @@ namespace AWLM.UI
                     e.FilePath.EndsWith("Pester.psd1", StringComparison.OrdinalIgnoreCase) ||
                     e.FilePath.EndsWith("Pester.psm1", StringComparison.OrdinalIgnoreCase) ||
                     e.FilePath.EndsWith("PowerShellGet.psd1", StringComparison.OrdinalIgnoreCase) ||
-                    e.FilePath.StartsWith(@"C:\Windows\System32", StringComparison.OrdinalIgnoreCase) ||
-                    e.FilePath.IndexOf("PSScriptPolicyTest", StringComparison.OrdinalIgnoreCase) >= 0));
+                    e.FilePath.StartsWith(@"C:\Windows\System32", StringComparison.OrdinalIgnoreCase)));
+
+                // PowerShell's own language-mode probe: spam whether allowed or blocked.
+                filtered = filtered.Where(e =>
+                    e.FilePath.IndexOf("PSScriptPolicyTest", StringComparison.OrdinalIgnoreCase) < 0);
             }
             if (_showCurrentUserCheckBox.Checked)
             {

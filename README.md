@@ -55,6 +55,8 @@ SRPManager.exe [command] [options]
 | `-disable` | `-d` | Disable AppLocker |
 | `-logs <days>` | | Print AppLocker events from the last N days to the console |
 | `-logs <days> -gui` | | Open the event viewer pre-loaded with the last N days of events |
+| `-evtx <file.evtx>` | | Open a saved log in the event viewer (all AppLocker events, any age) |
+| `-evtx <file.evtx> <days>` | | Same, limited to the last N days before the newest AppLocker event in the file |
 | `-rules` | | Print the effective policy's rules to the console |
 | `-rules -gui` | | Open the rules viewer |
 
@@ -64,6 +66,8 @@ SRPManager.exe [command] [options]
 SRPManager.exe -enable
 SRPManager.exe -status
 SRPManager.exe -logs 1
+SRPManager.exe -evtx "C:\Temp\applocker.evtx"
+SRPManager.exe -evtx "C:\Temp\applocker.evtx" 3
 SRPManager.exe -rules
 SRPManager.exe -rules > rules.txt
 ```
