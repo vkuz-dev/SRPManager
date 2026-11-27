@@ -281,6 +281,7 @@ namespace AWLM
             if (_trayIcon.Text != newText)
                 _trayIcon.Text = newText;
 
+            MenuBuilder.EnableRemoteActions(_contextMenu);
             _policyMenuItems?.UpdateForState(snapshot.State, isRemoteTarget: true);
             _statusMenuItems?.UpdateStatus(
                 isAdmin: false,

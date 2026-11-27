@@ -84,6 +84,16 @@ namespace AWLM.UI
 
     public static class MenuBuilder
     {
+        private const string RemoteActionTag = "remote-action";
+
+        /// <summary>Remote action buttons rendered unavailable until the remote host has answered.</summary>
+        public static void EnableRemoteActions(ContextMenuStrip menu)
+        {
+            foreach (ToolStripItem item in menu.Items)
+                if (RemoteActionTag.Equals(item.Tag))
+                    item.Enabled = true;
+        }
+
         public static ContextMenuStrip BuildMainMenu(
             Action<string, string> onPolicySelect,
             EventHandler onGPUpdate,
@@ -157,14 +167,16 @@ namespace AWLM.UI
 
             menu.Items.Add(new ToolStripSeparator());
 
-            // ── Logs ──────────────────────────────────────────────────────────────
-            menu.Items.Add(BuildLogsMenu(onViewLogs));
-
-            // ── Rules ─────────────────────────────────────────────────────────────
-            menu.Items.Add(new ToolStripMenuItem(Strings.Get("menu.rules"), null, onViewRules));
-
-            // ── GPUpdate ──────────────────────────────────────────────────────────
-            menu.Items.Add(new ToolStripMenuItem(Strings.Get("menu.gpupdate"), null, onGPUpdate));
+            // ── Logs / Rules / GPUpdate ───────────────────────────────────────────
+            var logsItem = BuildLogsMenu(onViewLogs);
+            var rulesItem = new ToolStripMenuItem(Strings.Get("menu.rules"), null, onViewRules);
+            var gpupdateItem = new ToolStripMenuItem(Strings.Get("menu.gpupdate"), null, onGPUpdate);
+            foreach (var item in new[] { logsItem, rulesItem, gpupdateItem })
+            {
+                item.Enabled = !isRemoteTarget;
+                item.Tag = RemoteActionTag;
+                menu.Items.Add(item);
+            }
 
             menu.Items.Add(new ToolStripSeparator());
 
@@ -263,7 +275,8 @@ namespace AWLM.UI
                         onPolicySelect(resolvedFile, displayName);
                     })
                 {
-                    Enabled = isRemoteTarget || isAdmin
+                    // Remote: grayed until the first snapshot arrives; UpdateForState enables it then.
+                    Enabled = !isRemoteTarget && isAdmin
                 };
 
                 menu.Items.Add(item);
