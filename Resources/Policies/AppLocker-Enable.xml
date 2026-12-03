@@ -5,7 +5,7 @@ You can edit this XML to customize the rules that are applied by SRPManager
 !!! DO NOT RENAME THIS FILE !!!
 
 Author: Vladimir Kuznetsov
-Policy version: 2026-04-20 -->
+Policy version: 2026-11-30 -->
 
 <AppLockerPolicy Version="1">
   
@@ -25,53 +25,135 @@ Policy version: 2026-04-20 -->
         <FilePathCondition Path="%WINDIR%\Tasks\*" />
         <FilePathCondition Path="%WINDIR%\Temp\*" />
         <FilePathCondition Path="%WINDIR%\tracing\*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\drivers\color\*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\PRINTERS\*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\SERVERS\*" />
+        <!-- Alternate data streams bypass "\*" -->
+        <FilePathCondition Path="%WINDIR%\debug\WIA:*" />
+        <FilePathCondition Path="%WINDIR%\Registration\CRMLog:*" />
+        <FilePathCondition Path="%WINDIR%\System32\Com\dmp:*" />
+        <FilePathCondition Path="%WINDIR%\System32\Tasks:*" />
+        <FilePathCondition Path="%WINDIR%\SysWOW64\Com\dmp:*" />
+        <FilePathCondition Path="%WINDIR%\SysWOW64\Tasks:*" />
+        <FilePathCondition Path="%WINDIR%\Tasks:*" />
+        <FilePathCondition Path="%WINDIR%\Temp:*" />
+        <FilePathCondition Path="%WINDIR%\tracing:*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\drivers\color:*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\PRINTERS:*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\SERVERS:*" />
 
+        <!-- Publisher exceptions match the signed original file name, so renamed or copied binaries are still blocked -->
         <!-- Custom rules -->
-        <FilePathCondition Path="%WINDIR%\*\regsvr32.exe" />
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="REGSVR32.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
 
         <!-- Microsoft recommended exclusions (apps that can be used to bypass AppLocker) -->
         <!-- https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/design/applications-that-can-bypass-appcontrol -->
-        <FilePathCondition Path="%WINDIR%\*\addinprocess.exe" />
-        <FilePathCondition Path="%WINDIR%\*\addinprocess32.exe" />
-        <FilePathCondition Path="%WINDIR%\*\addinutil.exe" />
-        <FilePathCondition Path="%WINDIR%\*\aspnet_compiler.exe" />
-        <FilePathCondition Path="%WINDIR%\*\bash.exe" />
-        <FilePathCondition Path="%WINDIR%\*\cdb.exe" />
-        <FilePathCondition Path="%WINDIR%\*\cscript.exe" />
-        <FilePathCondition Path="%WINDIR%\*\csi.exe" />
-        <FilePathCondition Path="%WINDIR%\*\dbghost.exe" />
-        <FilePathCondition Path="%WINDIR%\*\dbgsvc.exe" />
-        <FilePathCondition Path="%WINDIR%\*\dbgsrv.exe" />
-        <FilePathCondition Path="%WINDIR%\*\dnx.exe" />
-        <FilePathCondition Path="%WINDIR%\*\dotnet.exe" />
-        <FilePathCondition Path="%WINDIR%\*\fsi.exe" />
-        <FilePathCondition Path="%WINDIR%\*\fsiAnyCpu.exe" />
-        <FilePathCondition Path="%WINDIR%\*\infdefaultinstall.exe" />
-        <FilePathCondition Path="%WINDIR%\*\kd.exe" />
-        <FilePathCondition Path="%WINDIR%\*\kill.exe" />
-        <FilePathCondition Path="%WINDIR%\*\lxrun.exe" />
-        <FilePathCondition Path="%WINDIR%\*\Microsoft.Workflow.Compiler.exe" />
-        <FilePathCondition Path="%WINDIR%\*\msbuild.exe" />
-        <FilePathCondition Path="%WINDIR%\*\mshta.exe" />
-        <FilePathCondition Path="%WINDIR%\*\ntkd.exe" />
-        <FilePathCondition Path="%WINDIR%\*\ntsd.exe" />
-        <FilePathCondition Path="%WINDIR%\*\powershellcustomhost.exe" />
-        <FilePathCondition Path="%WINDIR%\*\rcsi.exe" />
-        <FilePathCondition Path="%WINDIR%\*\runscripthelper.exe" />
-        <FilePathCondition Path="%WINDIR%\*\texttransform.exe" />
-        <FilePathCondition Path="%WINDIR%\*\visualuiaverifynative.exe" />
-        <FilePathCondition Path="%WINDIR%\*\wfc.exe" />
-        <FilePathCondition Path="%WINDIR%\*\windbg.exe" />
-        <FilePathCondition Path="%WINDIR%\*\wmic.exe" />
-        <FilePathCondition Path="%WINDIR%\*\wscript.exe" />
-        <FilePathCondition Path="%WINDIR%\*\wsl.exe" />
-        <FilePathCondition Path="%WINDIR%\*\wslconfig.exe" />
-        <FilePathCondition Path="%WINDIR%\*\wslhost.exe" />
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="ADDINPROCESS.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="ADDINPROCESS32.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="ADDINUTIL.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="ASPNET_COMPILER.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="BASH.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="CDB.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="CSCRIPT.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="CSI.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="DBGHOST.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="DBGSVC.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="DBGSRV.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="DNX.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="DOTNET.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="FSI.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="FSIANYCPU.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="INFDEFAULTINSTALL.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="KD.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="KILL.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="LXRUN.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="MICROSOFT.WORKFLOW.COMPILER.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="MSBUILD.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="MSHTA.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="NTKD.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="NTSD.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="POWERSHELLCUSTOMHOST.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="RCSI.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="RUNSCRIPTHELPER.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="TEXTTRANSFORM.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="VISUALUIAVERIFYNATIVE.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="WFC.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="WINDBG.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="WMIC.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="WSCRIPT.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="WSL.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="WSLCONFIG.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="WSLHOST.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+
+        <!-- Common LOLBAS whitelist bypasses (https://lolbas-project.github.io/) -->
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="CMSTP.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="HH.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="INSTALLUTIL.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="ODBCCONF.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="REGASM.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="REGSVCS.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
       </Exceptions>
     </FilePathRule>
     <FilePathRule Id="419a5aac-9ed6-4ccd-9d01-b0ef3d38fcaf" Name="%PROGRAMFILES%\*" Description="Allows members of the Everyone group to run applications that are located in the Program Files folder." UserOrGroupSid="S-1-1-0" Action="Allow">
       <Conditions>
         <FilePathCondition Path="%PROGRAMFILES%\*" />
+      </Conditions>
+      <Exceptions>
+        <!-- Publisher exceptions match the signed original file name, so renamed or copied binaries are still blocked -->
+        <!-- Custom rules -->
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="REGSVR32.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+
+        <!-- Microsoft recommended exclusions (apps that can be used to bypass AppLocker) -->
+        <!-- https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/design/applications-that-can-bypass-appcontrol -->
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="ADDINPROCESS.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="ADDINPROCESS32.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="ADDINUTIL.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="ASPNET_COMPILER.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="BASH.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="CDB.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="CSCRIPT.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="CSI.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="DBGHOST.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="DBGSVC.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="DBGSRV.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="DNX.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="DOTNET.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="FSI.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="FSIANYCPU.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="INFDEFAULTINSTALL.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="KD.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="KILL.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="LXRUN.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="MICROSOFT.WORKFLOW.COMPILER.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="MSBUILD.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="MSHTA.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="NTKD.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="NTSD.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="POWERSHELLCUSTOMHOST.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="RCSI.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="RUNSCRIPTHELPER.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="TEXTTRANSFORM.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="VISUALUIAVERIFYNATIVE.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="WFC.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="WINDBG.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="WMIC.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="WSCRIPT.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="WSL.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="WSLCONFIG.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="WSLHOST.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+
+        <!-- Common LOLBAS whitelist bypasses (https://lolbas-project.github.io/) -->
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="CMSTP.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="HH.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="INSTALLUTIL.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="ODBCCONF.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="REGASM.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="*" BinaryName="REGSVCS.EXE"><BinaryVersionRange LowSection="*" HighSection="*" /></FilePublisherCondition>
+      </Exceptions>
+    </FilePathRule>
+    <FilePathRule Id="6086ad05-ff0e-4f51-aa1f-3182ea7c8815" Name="Windows Defender Platform" Description="" UserOrGroupSid="S-1-1-0" Action="Allow">
+      <Conditions>
+        <FilePathCondition Path="%OSDRIVE%\ProgramData\Microsoft\Windows Defender\Platform\*" />
       </Conditions>
     </FilePathRule>
     <FilePathRule Id="d968727b-5e7f-42c5-91bf-81c4c0a1d762" Name="%WINDIR%\*" Description="" UserOrGroupSid="S-1-5-32-544" Action="Allow">
@@ -79,56 +161,6 @@ Policy version: 2026-04-20 -->
         <FilePathCondition Path="%WINDIR%\*" />
       </Conditions>
     </FilePathRule>
-    <FilePublisherRule Id="08c4c16b-2585-4c9e-94bb-99fb3604c0e3" Name="Windows executables signed by Microsoft" Description="" UserOrGroupSid="S-1-1-0" Action="Allow">
-      <Conditions>
-        <FilePublisherCondition PublisherName="O=MICROSOFT CORPORATION, L=REDMOND, S=WASHINGTON, C=US" ProductName="MICROSOFT® WINDOWS® OPERATING SYSTEM" BinaryName="*">
-          <BinaryVersionRange LowSection="*" HighSection="*" />
-        </FilePublisherCondition>
-      </Conditions>
-      <Exceptions>
-        <!-- Custom rules -->
-        <FilePathCondition Path="%WINDIR%\*\regsvr32.exe" />
-        
-        <!-- Microsoft recommended exclusions (apps that can be used to bypass AppLocker) -->
-        <!-- https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/design/applications-that-can-bypass-appcontrol -->
-        <FilePathCondition Path="%WINDIR%\*\addinprocess.exe" />
-        <FilePathCondition Path="%WINDIR%\*\addinprocess32.exe" />
-        <FilePathCondition Path="%WINDIR%\*\addinutil.exe" />
-        <FilePathCondition Path="%WINDIR%\*\aspnet_compiler.exe" />
-        <FilePathCondition Path="%WINDIR%\*\bash.exe" />
-        <FilePathCondition Path="%WINDIR%\*\cdb.exe" />
-        <FilePathCondition Path="%WINDIR%\*\cscript.exe" />
-        <FilePathCondition Path="%WINDIR%\*\csi.exe" />
-        <FilePathCondition Path="%WINDIR%\*\dbghost.exe" />
-        <FilePathCondition Path="%WINDIR%\*\dbgsvc.exe" />
-        <FilePathCondition Path="%WINDIR%\*\dbgsrv.exe" />
-        <FilePathCondition Path="%WINDIR%\*\dnx.exe" />
-        <FilePathCondition Path="%WINDIR%\*\dotnet.exe" />
-        <FilePathCondition Path="%WINDIR%\*\fsi.exe" />
-        <FilePathCondition Path="%WINDIR%\*\fsiAnyCpu.exe" />
-        <FilePathCondition Path="%WINDIR%\*\infdefaultinstall.exe" />
-        <FilePathCondition Path="%WINDIR%\*\kd.exe" />
-        <FilePathCondition Path="%WINDIR%\*\kill.exe" />
-        <FilePathCondition Path="%WINDIR%\*\lxrun.exe" />
-        <FilePathCondition Path="%WINDIR%\*\Microsoft.Workflow.Compiler.exe" />
-        <FilePathCondition Path="%WINDIR%\*\msbuild.exe" />
-        <FilePathCondition Path="%WINDIR%\*\mshta.exe" />
-        <FilePathCondition Path="%WINDIR%\*\ntkd.exe" />
-        <FilePathCondition Path="%WINDIR%\*\ntsd.exe" />
-        <FilePathCondition Path="%WINDIR%\*\powershellcustomhost.exe" />
-        <FilePathCondition Path="%WINDIR%\*\rcsi.exe" />
-        <FilePathCondition Path="%WINDIR%\*\runscripthelper.exe" />
-        <FilePathCondition Path="%WINDIR%\*\texttransform.exe" />
-        <FilePathCondition Path="%WINDIR%\*\visualuiaverifynative.exe" />
-        <FilePathCondition Path="%WINDIR%\*\wfc.exe" />
-        <FilePathCondition Path="%WINDIR%\*\windbg.exe" />
-        <FilePathCondition Path="%WINDIR%\*\wmic.exe" />
-        <FilePathCondition Path="%WINDIR%\*\wscript.exe" />
-        <FilePathCondition Path="%WINDIR%\*\wsl.exe" />
-        <FilePathCondition Path="%WINDIR%\*\wslconfig.exe" />
-        <FilePathCondition Path="%WINDIR%\*\wslhost.exe" />
-      </Exceptions>
-    </FilePublisherRule>
   </RuleCollection>
 
   <RuleCollection Type="Msi" EnforcementMode="Enabled">
@@ -147,6 +179,22 @@ Policy version: 2026-04-20 -->
         <FilePathCondition Path="%WINDIR%\Tasks\*" />
         <FilePathCondition Path="%WINDIR%\Temp\*" />
         <FilePathCondition Path="%WINDIR%\tracing\*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\drivers\color\*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\PRINTERS\*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\SERVERS\*" />
+        <!-- Alternate data streams bypass "\*" -->
+        <FilePathCondition Path="%WINDIR%\debug\WIA:*" />
+        <FilePathCondition Path="%WINDIR%\Registration\CRMLog:*" />
+        <FilePathCondition Path="%WINDIR%\System32\Com\dmp:*" />
+        <FilePathCondition Path="%WINDIR%\System32\Tasks:*" />
+        <FilePathCondition Path="%WINDIR%\SysWOW64\Com\dmp:*" />
+        <FilePathCondition Path="%WINDIR%\SysWOW64\Tasks:*" />
+        <FilePathCondition Path="%WINDIR%\Tasks:*" />
+        <FilePathCondition Path="%WINDIR%\Temp:*" />
+        <FilePathCondition Path="%WINDIR%\tracing:*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\drivers\color:*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\PRINTERS:*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\SERVERS:*" />
       </Exceptions>
     </FilePathRule>
   </RuleCollection>
@@ -155,6 +203,11 @@ Policy version: 2026-04-20 -->
     <FilePathRule Id="114a84d5-5276-43fb-abba-2e64c18fae00" Name="PSScriptPolicyTest_*" Description="Allow to avoid constrained mode for Powershell" UserOrGroupSid="S-1-5-32-544" Action="Allow">
       <Conditions>
         <FilePathCondition Path="%OSDRIVE%\Users\*\AppData\Local\Temp\*\__PSScriptPolicyTest_*" />
+      </Conditions>
+    </FilePathRule>
+    <FilePathRule Id="3f6e2c1a-8b4d-4e7f-9a2c-5d1b0e8f7a63" Name="PSScriptPolicyTest_* (Temp)" Description="Allow to avoid constrained mode for Powershell" UserOrGroupSid="S-1-5-32-544" Action="Allow">
+      <Conditions>
+        <FilePathCondition Path="%OSDRIVE%\Users\*\AppData\Local\Temp\__PSScriptPolicyTest_*" />
       </Conditions>
     </FilePathRule>
     <FilePathRule Id="29c90c2f-f794-41c6-9044-ce66b68cbd1e" Name="%PROGRAMFILES%\*" Description="Allows members of the Everyone group to run scripts that are located in the Program Files folder." UserOrGroupSid="S-1-1-0" Action="Allow">
@@ -182,6 +235,22 @@ Policy version: 2026-04-20 -->
         <FilePathCondition Path="%WINDIR%\Tasks\*" />
         <FilePathCondition Path="%WINDIR%\Temp\*" />
         <FilePathCondition Path="%WINDIR%\tracing\*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\drivers\color\*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\PRINTERS\*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\SERVERS\*" />
+        <!-- Alternate data streams bypass "\*" -->
+        <FilePathCondition Path="%WINDIR%\debug\WIA:*" />
+        <FilePathCondition Path="%WINDIR%\Registration\CRMLog:*" />
+        <FilePathCondition Path="%WINDIR%\System32\Com\dmp:*" />
+        <FilePathCondition Path="%WINDIR%\System32\Tasks:*" />
+        <FilePathCondition Path="%WINDIR%\SysWOW64\Com\dmp:*" />
+        <FilePathCondition Path="%WINDIR%\SysWOW64\Tasks:*" />
+        <FilePathCondition Path="%WINDIR%\Tasks:*" />
+        <FilePathCondition Path="%WINDIR%\Temp:*" />
+        <FilePathCondition Path="%WINDIR%\tracing:*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\drivers\color:*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\PRINTERS:*" />
+        <FilePathCondition Path="%WINDIR%\System32\spool\SERVERS:*" />
       </Exceptions> 
     </FilePathRule>
   </RuleCollection>
