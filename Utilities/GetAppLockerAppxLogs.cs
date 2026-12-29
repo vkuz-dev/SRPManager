@@ -304,26 +304,9 @@ namespace AWLM.Utilities
         /// </summary>
         private static void ParseFqbn(string fqbn, out string publisher, out string version)
         {
-            publisher = null;
-            version = null;
-
-            var parts = fqbn.Split('\\');
-
-            if (parts.Length >= 1)
-            {
-                string dn = parts[0];
-                int cnStart = dn.IndexOf("CN=", StringComparison.OrdinalIgnoreCase);
-                if (cnStart >= 0)
-                {
-                    int cnEnd = dn.IndexOf(',', cnStart);
-                    publisher = cnEnd > cnStart
-                        ? dn.Substring(cnStart + 3, cnEnd - cnStart - 3).Trim()
-                        : dn.Substring(cnStart + 3).Trim();
-                }
-            }
-
-            if (parts.Length >= 4)
-                version = parts[parts.Length - 1].Trim();
+            FqbnInfo info = FqbnInfo.TryParse(fqbn);
+            publisher = info?.CommonName;
+            version = info?.FileVersion;
         }
 
         private static string ClassifyEventId(int id)

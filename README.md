@@ -123,7 +123,7 @@ The event viewer opens as a tabbed window with four tabs:
 
 ### Right-click Options
 
-Right-click any event row to open the containing folder, copy the file path or publisher, filter by that user or file, or exclude a file from the current view.
+Right-click any event row to open the containing folder, copy the file path, view the publisher details (publisher, product name, file name and version), filter by that user or file, or exclude a file from the current view.
 
 ---
 

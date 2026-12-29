@@ -21,7 +21,7 @@ namespace AWLM.UI
             var openFolder = new ToolStripMenuItem("Open Containing Folder");
             var sep1 = new ToolStripSeparator();
             var copyPath = new ToolStripMenuItem("Copy File Path");
-            var copyFqbn = new ToolStripMenuItem("Copy Publisher (FQBN)");
+            var publisherDetails = new ToolStripMenuItem("Publisher Details...");
             var copyFullRow = new ToolStripMenuItem("Copy Full Row");
             var sep2 = new ToolStripSeparator();
             var filterUser = new ToolStripMenuItem("Filter by This User");
@@ -33,7 +33,7 @@ namespace AWLM.UI
                 openFolder,
                 sep1,
                 copyPath,
-                copyFqbn,
+                publisherDetails,
                 copyFullRow,
                 sep2,
                 filterUser,
@@ -47,21 +47,7 @@ namespace AWLM.UI
             copyFullRow.Click += (s, e) => CopyFullRowFromGrid(_fileEventGrid);
             filterUser.Click += (s, e) => FilterByAdapterCell(_fileEventGrid, _fileAdapter, col: 3, displayColumn: "User");
 
-            copyFqbn.Click += (s, e) =>
-            {
-                var ev = SelectedFileEvent();
-                if (ev == null) return;
-
-                if (string.IsNullOrWhiteSpace(ev.Fqbn) || ev.Fqbn == "N/A")
-                {
-                    MessageBox.Show(
-                        "No publisher (FQBN) available for this event.\n\n" +
-                        "This is normal for unsigned binaries.",
-                        "Copy Publisher", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    return;
-                }
-                SetClipboard(ev.Fqbn);
-            };
+            publisherDetails.Click += (s, e) => ShowPublisherDetails(SelectedFileEvent()?.Fqbn);
 
             filterFile.Click += (s, e) =>
             {
@@ -110,7 +96,7 @@ namespace AWLM.UI
                 if (hasRow)
                 {
                     openFolder.Enabled = _evtxPath == null;
-                    copyFqbn.Enabled = !string.IsNullOrWhiteSpace(ev.Fqbn) && ev.Fqbn != "N/A";
+                    publisherDetails.Enabled = Utilities.FqbnInfo.TryParse(ev.Fqbn) != null;
                     filterFile.Enabled = ev.FilePath != "N/A";
                     excludeFile.Enabled = ev.FilePath != "N/A";
                 }
@@ -144,7 +130,7 @@ namespace AWLM.UI
             _appxEventContextMenu = new ContextMenuStrip();
 
             var copyPackage = new ToolStripMenuItem("Copy Package Name");
-            var copyFqbn = new ToolStripMenuItem("Copy Publisher (FQBN)");
+            var publisherDetails = new ToolStripMenuItem("Publisher Details...");
             var copyFullRow = new ToolStripMenuItem("Copy Full Row");
             var sep1 = new ToolStripSeparator();
             var filterUser = new ToolStripMenuItem("Filter by This User");
@@ -152,7 +138,7 @@ namespace AWLM.UI
             _appxEventContextMenu.Items.AddRange(new ToolStripItem[]
             {
                 copyPackage,
-                copyFqbn,
+                publisherDetails,
                 copyFullRow,
                 sep1,
                 filterUser,
@@ -162,20 +148,7 @@ namespace AWLM.UI
             copyFullRow.Click += (s, e) => CopyFullRowFromGrid(_appxEventGrid);
             filterUser.Click += (s, e) => FilterByAdapterCell(_appxEventGrid, _appxAdapter, col: 3, displayColumn: "User");
 
-            copyFqbn.Click += (s, e) =>
-            {
-                var ev = SelectedAppxEvent();
-                if (ev == null) return;
-
-                if (string.IsNullOrWhiteSpace(ev.Fqbn) || ev.Fqbn == "N/A")
-                {
-                    MessageBox.Show(
-                        "No publisher (FQBN) available for this event.",
-                        "Copy Publisher", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    return;
-                }
-                SetClipboard(ev.Fqbn);
-            };
+            publisherDetails.Click += (s, e) => ShowPublisherDetails(SelectedAppxEvent()?.Fqbn);
 
             _appxEventContextMenu.Opening += (s, e) =>
             {
@@ -186,7 +159,7 @@ namespace AWLM.UI
                     if (item is ToolStripMenuItem mi) mi.Enabled = hasRow;
 
                 if (hasRow)
-                    copyFqbn.Enabled = !string.IsNullOrWhiteSpace(ev.Fqbn) && ev.Fqbn != "N/A";
+                    publisherDetails.Enabled = Utilities.FqbnInfo.TryParse(ev.Fqbn) != null;
 
                 e.Cancel = !hasRow;
             };
@@ -227,6 +200,12 @@ namespace AWLM.UI
         // ═══════════════════════════════════════════════════════════════════════
         // SHARED ACTIONS
         // ═══════════════════════════════════════════════════════════════════════
+
+        private void ShowPublisherDetails(string fqbn)
+        {
+            Utilities.FqbnInfo info = Utilities.FqbnInfo.TryParse(fqbn);
+            if (info != null) PublisherDetailsDialog.Show(this, info);
+        }
 
         /// <summary>Copies the display value of a specific adapter column for the selected row.</summary>
         private void CopyAdapterCell<T>(
