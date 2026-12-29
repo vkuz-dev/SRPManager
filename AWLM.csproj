@@ -45,6 +45,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources\Policies\*.xml" />
     <EmbeddedResource Include="Resources\Icons\*.ico" />
+    <EmbeddedResource Include="SRPManager.ico" LogicalName="AWLM.Resources.Icons.SRPManager.ico" />
     <EmbeddedResource Include="Resources\Addons\*.*" />
   </ItemGroup>
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -23,7 +24,6 @@ namespace AWLM
         private string _currentHost; // null = localhost
         private bool _statusRefreshInFlight;
 
-        private const string GitHubUrl = "https://github.com/vkuz-dev/SRPManager";
         private const int LocalRefreshMs = 5_000;
         private const int RemoteRefreshMs = 30_000;
         private const int PostApplyRefreshMs = 5_000;
@@ -203,12 +203,13 @@ namespace AWLM
         {
             if (_statusRefreshInFlight) return;
             _statusRefreshInFlight = true;
+            string host = _currentHost;
             try
             {
-                if (string.IsNullOrEmpty(_currentHost))
+                if (string.IsNullOrEmpty(host))
                     await UpdateTrayIconAsync();
                 else
-                    await UpdateTrayIconRemoteAsync(_currentHost);
+                    await UpdateTrayIconRemoteAsync(host);
             }
             catch (Exception ex)
             {
@@ -219,6 +220,10 @@ namespace AWLM
             {
                 _statusRefreshInFlight = false;
             }
+
+            // The new host's refresh was skipped while this one ran; don't leave it for the next tick.
+            if (host != _currentHost)
+                RefreshStatus();
         }
 
         // Tray icon / menu state refresh for localhost (called on the 5 s timer and after actions)
@@ -228,8 +233,8 @@ namespace AWLM
 
             PolicyState state = await ResolvePolicyState.DetectCurrentPolicyAsync();
 
-            // Awaited on the UI thread, so the tray icon may be gone by the time we resume.
-            if (_trayIcon == null) return;
+            // Awaited on the UI thread, so the tray icon may be gone by the time we resume, or a remote host selected
+            if (_trayIcon == null || _currentHost != null) return;
 
             bool frozen = MutexManager.IsMutexActive();
 
@@ -479,18 +484,12 @@ namespace AWLM
             })
             {
 
-                var about = new Label
+                var about = new LinkLabel
                 {
-                    Text = body,
                     AutoSize = true
                 };
-
-                var link = new LinkLabel
-                {
-                    Text = GitHubUrl,
-                    AutoSize = true
-                };
-                link.LinkClicked += (s, a) => OpenLink(GitHubUrl);
+                SetLinkedText(about, body);
+                about.LinkClicked += (s, a) => OpenLink((string)a.Link.LinkData);
 
                 var okButton = new Button
                 {
@@ -500,24 +499,41 @@ namespace AWLM
                     Anchor = AnchorStyles.Right
                 };
 
-                // Icon on the left; text, link and button stacked on the right
+                // Icon on the left; text and button stacked on the right
                 var layout = new TableLayoutPanel
                 {
                     Dock = DockStyle.Fill,
                     AutoSize = true,
                     AutoSizeMode = AutoSizeMode.GrowAndShrink,
                     ColumnCount = 2,
-                    RowCount = 3
+                    RowCount = 2
                 };
                 layout.Controls.Add(about, 1, 0);
-                layout.Controls.Add(link, 1, 1);
-                layout.Controls.Add(okButton, 1, 2);
+                layout.Controls.Add(okButton, 1, 1);
 
                 form.Controls.Add(layout);
                 form.AcceptButton = okButton;
                 form.CancelButton = okButton;
                 form.ShowDialog();
             }
+        }
+
+        // Shows "[words](url)" as clickable words with the url hidden
+        private static void SetLinkedText(LinkLabel label, string markup)
+        {
+            var links = new List<LinkLabel.Link>();
+            int removed = 0;
+            string text = Regex.Replace(markup, @"\[([^\]]+)\]\((https://[^)\s]+)\)", m =>
+            {
+                links.Add(new LinkLabel.Link(m.Index - removed, m.Groups[1].Length, m.Groups[2].Value));
+                removed += m.Length - m.Groups[1].Length;
+                return m.Groups[1].Value;
+            });
+
+            label.Text = text;
+            label.Links.Clear(); // by default the whole text is one link
+            foreach (var link in links)
+                label.Links.Add(link);
         }
 
         private static void OpenLink(string url)

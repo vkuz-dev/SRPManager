@@ -103,17 +103,23 @@ namespace AWLM.Core
                 "A utility for monitoring and managing AppLocker state.\n\n" +
 
                 "Application whitelisting, when properly configured,\n" +
-                "can significantly reduce the attack surface by\n " +
+                "can significantly reduce the attack surface by\n" +
                 "restricting execution to trusted software and paths.\n\n" +
 
                 "Command-line usage is supported. Use /? for help.\n\n" +
 
-                "You can read more about the project, report issues or contribute on GitHub." +
+                "You can read more about the project, report issues\n" +
+                "or contribute on GitHub." +   
 
-                "\n\n──── Developer ─────────────────────────\n" +
+                "\n\n──── Developer ───────────────────────\n" +
                 "Vladimir Kuznetsov\n" +
-                "Email: vladimir.kuznetsov0706@gmail.com\n" +
-                "Copyright © 2026 Vladimir Kuznetsov\n\n"
+                "[GitHub](https://github.com/vkuz-dev)\n" +
+                "[LinkedIn](https://www.linkedin.com/in/vku7/)\n" +
+                "[Website](https://www.telebit.lv)" +
+                "\n\n──── License ─────────────────────────\n" +
+                "This project is licensed under the\n" +
+                "[GNU General Public License v3.0](https://github.com/vkuz-dev/SRPManager/blob/main/LICENSE)\n\n" +
+                "Copyright © 2026 Vladimir Kuznetsov"
                 }
         };
     }
