@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using AWLM.Core;
 using AWLM.Utilities;
 
 namespace AWLM.UI
@@ -25,7 +26,7 @@ namespace AWLM.UI
                 MinimizeBox = false,
                 ShowInTaskbar = false,
                 StartPosition = FormStartPosition.CenterParent,
-                Icon = SystemIcons.Shield
+                Icon = IconLoader.GetIcon("SRPManager.ico")
             })
             {
                 TableLayoutPanel table = new TableLayoutPanel

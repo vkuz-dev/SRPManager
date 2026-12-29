@@ -43,7 +43,7 @@ namespace AWLM.UI
             Size = new Size(1600, 620);
             MinimumSize = new Size(640, 400);
             StartPosition = FormStartPosition.CenterScreen;
-            Icon = SystemIcons.Shield;
+            Icon = IconLoader.GetIcon("SRPManager.ico");
 
             // ── Toolbar ─────────────────────────────────────────────────────
             var toolbar = new FlowLayoutPanel

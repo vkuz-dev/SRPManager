@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Windows.Forms;
+using AWLM.Core;
 
 namespace AWLM.UI
 {
@@ -21,7 +22,7 @@ namespace AWLM.UI
                 MinimizeBox = false,
                 ShowInTaskbar = false,
                 StartPosition = FormStartPosition.CenterScreen,
-                Icon = SystemIcons.Shield
+                Icon = IconLoader.GetIcon("SRPManager.ico")
             })
             {
                 var label = new Label

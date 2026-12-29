@@ -61,6 +61,7 @@ namespace AWLM.UI
         private void InitializeComponent()
         {
             this.Text = Strings.Get("settings.MenuTitle");
+            this.Icon = IconLoader.GetIcon("SRPManager.ico");
 
 
             this.FormBorderStyle = FormBorderStyle.FixedDialog;

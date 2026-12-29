@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using AWLM.Core;
 
 using AWLM.Utilities;
 
@@ -136,7 +137,7 @@ namespace AWLM.UI
             Size = new Size(1400, 750);
             MinimumSize = new Size(1100, 400);
             StartPosition = FormStartPosition.CenterScreen;
-            Icon = SystemIcons.Shield;
+            Icon = IconLoader.GetIcon("SRPManager.ico");
 
             var mainLayout = new TableLayoutPanel
             {
@@ -666,6 +667,7 @@ namespace AWLM.UI
         private void BuildUI()
         {
             Text = "Add Filter";
+            Icon = IconLoader.GetIcon("SRPManager.ico");
 
             Size = new Size(400, 200);
             FormBorderStyle = FormBorderStyle.FixedDialog;
