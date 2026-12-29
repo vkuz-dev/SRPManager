@@ -31,6 +31,9 @@ jobs:
 
       - name: Upload Binary to Release
         uses: softprops/action-gh-release@v2
+        # An rc tag (v2.3.5-rc1) becomes a pre-release, any other v* tag a release
         with:
+          prerelease: ${{ contains(github.ref_name, '-rc') }}
+          fail_on_unmatched_files: true
           files: |
             **/bin/Release/**/*.exe
